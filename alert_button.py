@@ -1,5 +1,14 @@
+import os
 import time
+from dotenv import load_dotenv
+import requests
 import RPi.GPIO as GPIO
+
+load_dotenv()
+
+BOT_TOKEN = os.getenv("BOT_TOKEN")
+CHAT_ID = os.getenv("CHAT_ID")
+
 GPIO.setmode(GPIO.BOARD)
 GPIO.setup(7, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
 
@@ -10,6 +19,17 @@ try:
     while True:
         if GPIO.input(7) == GPIO.HIGH and not button_pressed:
             print("Someone pressed the alert button!")
+            if BOT_TOKEN and CHAT_ID:
+                requests.post(
+                    f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
+                    json={
+                        "chat_id": CHAT_ID,
+                        "text": "Someone pressed the alert button!",
+                    },
+                    timeout=10,
+                )
+            else:
+                print("Warning: BOT_TOKEN or CHAT_ID missing in .env")
             button_pressed = True
         elif GPIO.input(7) == GPIO.LOW:
             button_pressed = False
